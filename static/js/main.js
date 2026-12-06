@@ -226,6 +226,94 @@
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
   reveals.forEach((el) => revealIO.observe(el));
 
+  // ---- How it works, step 1: the ladder reference v0 -> v3 (paper Fig. 3); meters follow the clip that plays
+  const ITERS = [
+    { src: "it0", name: "v0 seed", t: "5.4", T: 242, c: "#b0102a" },
+    { src: "it1", name: "v1", t: "1.72", T: 113, c: "#dd6a7a" },
+    { src: "it2", name: "v2", t: "1.29", T: 82, c: "#dd6a7a" },
+    { src: "it3", name: "v3 refined", t: "0.98", T: 72, c: "#2f7d62" },
+  ];
+  const hr = document.querySelector('[data-how="refine"] .hr');
+  if (hr) {
+    const v = hr.querySelector("video"), label = hr.querySelector(".hr-iter");
+    const q = (sel) => hr.querySelector(sel);
+    let i = -1, on = false;
+    const show = (k) => {
+      i = k % ITERS.length;
+      const it = ITERS[i];
+      label.textContent = it.name;
+      hr.style.setProperty("--c", it.c);
+      q('b[data-k="t"]').style.setProperty("--v", Math.min(parseFloat(it.t) / 2, 1)); // the white tick at 50% is the torque limit (1.0x)
+      q('b[data-k="T"]').style.setProperty("--v", Math.min(it.T / 130, 1)); // full bar = 130 C body cutoff
+      q('em[data-k="t"]').textContent = it.t + "\u00d7";
+      q('em[data-k="T"]').textContent = it.T + "\u00a0\u00b0C";
+      v.poster = `./static/img/posters/refine_${it.src}.jpg`;
+      v.src = `./static/videos/refine/${it.src}.mp4`;
+      if (on && !reduceMotion) v.play().catch(() => {});
+    };
+    v.addEventListener("ended", () => show(i + 1));
+    if (reduceMotion) { v.controls = true; show(0); }
+    new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      if (on) { if (i < 0) show(0); else if (!reduceMotion) v.play().catch(() => {}); } else v.pause();
+    }, { threshold: 0.3 }).observe(hr);
+  }
+
+  // ---- How it works, step 3: the hottest body / finger motor of the 14.2 kg ladder rollout, drawn in; hover scrubs
+  const ht = document.querySelector('[data-how="thermal"] .ht');
+  if (ht) {
+    const svg = ht.querySelector("svg"), NS = "http://www.w3.org/2000/svg";
+    const plots = [...ht.querySelectorAll(".ht-plot")].map((g) => {
+      const v = g.dataset.v.split(",").map(Number), lo = +g.dataset.lo, hi = +g.dataset.hi;
+      const X = (k) => 26 + (300 - 26 - 8) * k / (v.length - 1);
+      const Y = (T) => 8 + (74 - 8 - 14) * (1 - (Math.min(T, hi) - lo) / (hi - lo));
+      const kPeak = v.indexOf(Math.max(...v));
+      const peak = document.createElementNS(NS, "text");
+      peak.setAttribute("class", "ht-peak");
+      peak.setAttribute("x", X(kPeak));
+      peak.setAttribute("y", Y(v[kPeak]) - 7);
+      peak.textContent = `peak ${Math.round(v[kPeak])} \u00b0C`;
+      g.appendChild(peak);
+      return { v, X, Y, kPeak, peak, line: g.querySelector(".ht-line"), dot: g.querySelector(".ht-dot"), val: g.querySelector(".ht-val") };
+    });
+    let lastP = 0;
+    const setP = (p) => {
+      lastP = p;
+      for (const pl of plots) {
+        const k = Math.round(p * (pl.v.length - 1)), x = pl.X(k), y = pl.Y(pl.v[k]);
+        pl.line.style.strokeDashoffset = String(1 - p);
+        pl.dot.setAttribute("cx", x);
+        pl.dot.setAttribute("cy", y);
+        const right = x > 236;
+        pl.val.setAttribute("x", right ? x - 7 : x + 7);
+        pl.val.setAttribute("y", y + 14);
+        pl.val.setAttribute("text-anchor", right ? "end" : "start");
+        pl.val.textContent = `${Math.round(pl.v[k])} \u00b0C`;
+        pl.peak.classList.toggle("on", k >= pl.kPeak && Math.abs(k - pl.kPeak) > 6);
+      }
+    };
+    const DUR = 5200, HOLD = 1800;
+    let t0 = null, raf = 0, on = false, hover = false;
+    const tick = (now) => {
+      raf = 0;
+      if (!on || hover) return;
+      if (t0 === null) t0 = now - lastP * DUR;
+      const el = now - t0;
+      setP(Math.min(el / DUR, 1));
+      if (el > DUR + HOLD) { t0 = now; setP(0); }
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!raf && !reduceMotion) raf = requestAnimationFrame(tick); };
+    setP(reduceMotion ? 1 : 0);
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) start(); }, { threshold: 0.3 }).observe(ht);
+    ht.addEventListener("pointermove", (e) => {
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      hover = true;
+      setP(Math.min(Math.max((pt.x - 26) / (300 - 26 - 8), 0), 1));
+    });
+    ht.addEventListener("pointerleave", () => { hover = false; t0 = null; start(); });
+  }
+
   // ---- the road to 20.4 kg: one player, five loads, auto-advances through the progression
   const road = document.getElementById("road");
   if (road) {

@@ -196,28 +196,92 @@
     <p class="eyebrow"><span>03</span>Method</p>
     <h2>How it works</h2>
   </div>
-  <figure class="figure reveal">
-    <a href="./static/img/paper/fig2.png" class="zoom"><img src="./static/img/paper/fig2.jpg" width="2157" height="529" loading="lazy" alt="Paper Fig. 2: stage 1 constraint-aware reference refinement from a seed reference (torque 5.4 times its limit, 242 degrees C) to a refined reference (0.98, 72 degrees C); stage 2 dual-stream policy, a body stream from the pretrained SONIC tracker and a hand stream pretrained with floating wrists, coupled by one attention block; stage 3 constrained RL fine-tuning with the hottest body and finger motor temperatures staying below their cutoffs."></a>
-  </figure>
-
-  <div class="stages">
-    <article class="stage reveal">
+  <div class="how">
+    <!-- step 1: the ladder reference v0 -> v3, meters follow the clip that is playing (paper Fig. 3 numbers) -->
+    <article class="how-card reveal" data-how="refine">
+      <div class="how-vis hr" aria-hidden="true">
+        <video muted playsinline preload="none" poster="./static/img/posters/refine_it0.jpg"></video>
+        <span class="hr-iter">v0 seed</span>
+        <div class="hr-meters">
+          <div class="hr-m"><span>Torque</span><i><b data-k="t"></b><u title="limit"></u></i><em data-k="t">5.4&times;</em></div>
+          <div class="hr-m"><span>Temp.</span><i><b data-k="T"></b></i><em data-k="T">242&nbsp;&deg;C</em></div>
+        </div>
+      </div>
       <span class="stage-n">1</span>
       <h3>Refine the reference</h3>
       <p>Edit posture, grip, gait and timing until, under load, no joint exceeds its torque limit and every motor stays below its trip temperature.</p>
     </article>
-    <article class="stage reveal">
+
+    <!-- step 2: body and hand streams flow into one attention block -->
+    <article class="how-card reveal" data-how="streams">
+      <div class="how-vis hs" aria-hidden="true">
+        <svg viewBox="0 0 300 190">
+          <path id="hs-bin" class="hs-flow body" d="M98 40 C 116 40, 116 86, 124 90" />
+          <path id="hs-hin" class="hs-flow hand" d="M98 150 C 116 150, 116 104, 124 100" />
+          <path id="hs-bout" class="hs-flow body" d="M176 90 C 184 86, 184 40, 202 40" />
+          <path id="hs-hout" class="hs-flow hand" d="M176 100 C 184 104, 184 150, 202 150" />
+          <rect class="hs-box body" x="6" y="18" width="92" height="44" rx="10" />
+          <text class="hs-t" x="52" y="37">Body stream</text><text class="hs-s" x="52" y="51">SONIC prior</text>
+          <rect class="hs-box hand" x="6" y="128" width="92" height="44" rx="10" />
+          <text class="hs-t" x="52" y="147">Hand stream</text><text class="hs-s" x="52" y="161">floating hands</text>
+          <rect class="hs-box out" x="202" y="18" width="92" height="44" rx="10" />
+          <text class="hs-t" x="248" y="37">29 body</text><text class="hs-s" x="248" y="51">joint targets</text>
+          <rect class="hs-box out" x="202" y="128" width="92" height="44" rx="10" />
+          <text class="hs-t" x="248" y="147">14 finger</text><text class="hs-s" x="248" y="161">joint targets</text>
+          <circle class="hs-pulse" cx="150" cy="95" r="28" />
+          <circle class="hs-att" cx="150" cy="95" r="28" />
+          <path class="hs-couple body" d="M137 85 C 143 73, 157 73, 163 85" />
+          <path class="hs-couple hand" d="M163 105 C 157 117, 143 117, 137 105" />
+          <text class="hs-t att" x="150" y="98">Attention</text>
+          <circle class="hs-dot body" r="3.6"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#hs-bin" /></animateMotion></circle>
+          <circle class="hs-dot hand" r="3.6"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#hs-hin" /></animateMotion></circle>
+          <circle class="hs-dot body" r="3.6"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#hs-bout" /></animateMotion></circle>
+          <circle class="hs-dot hand" r="3.6"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite"><mpath href="#hs-hout" /></animateMotion></circle>
+        </svg>
+      </div>
       <span class="stage-n">2</span>
       <h3>Couple two pretrained streams</h3>
       <p>A SONIC body prior and a floating-hand prior, joined by one attention block: the body feels the grasp, the hands feel the load.</p>
     </article>
-    <article class="stage reveal">
+
+    <!-- step 3: the hottest body and finger motor of the 14.2 kg ladder rollout (the viewer's ladder clip), drawn in -->
+    <article class="how-card reveal" data-how="thermal">
+      <div class="how-vis ht" role="img" aria-label="Hottest body motor peaks at 88 degrees C (cutoff 130); hottest finger motor peaks at 69 degrees C (cutoff 90), over the 48 s, 14.2 kg ladder rollout">
+        <svg viewBox="0 0 300 172">
+          <g class="ht-plot" data-lo="30" data-hi="140" data-v="47.2,47.4,47.8,48.0,48.3,48.5,48.8,49.0,49.3,49.5,49.8,50.0,50.3,50.5,50.7,50.9,51.1,51.4,51.6,51.8,52.0,52.2,52.4,52.6,52.8,53.0,53.3,53.8,54.5,55.3,56.0,56.8,57.6,58.5,58.9,59.6,59.8,59.8,59.8,59.7,59.6,59.5,59.4,60.0,60.4,60.3,60.2,60.8,61.2,61.5,61.7,62.0,63.0,64.2,65.1,65.9,66.9,67.7,68.8,69.9,70.9,71.9,72.8,73.7,74.6,75.2,76.0,76.6,77.4,78.1,78.9,79.7,80.6,81.1,81.9,82.7,83.4,83.8,84.3,85.6,87.2,88.0,88.1,87.7,87.1,86.6,86.0,85.5,85.0,84.5,84.2,84.5,84.5,84.6,84.9,85.1,85.2,85.4,85.5,85.5,85.3,85.0,84.8,84.5,84.2,84.0,83.7,83.4,83.2,82.9,82.7,82.4,82.2,82.0,81.7,81.5,81.3,81.1,80.8,80.6" transform="translate(0 6)">
+            <text class="ht-title" x="26" y="2">Hottest body motor</text>
+            <line class="ht-grid" x1="26" x2="292" y1="50.5" y2="50.5" /><text class="ht-ax" x="22" y="53.5">50</text>
+            <line class="ht-grid" x1="26" x2="292" y1="31.6" y2="31.6" /><text class="ht-ax" x="22" y="34.6">90</text>
+            <line class="ht-cut body" x1="26" x2="292" y1="12.7" y2="12.7" /><text class="ht-ax" x="22" y="15.7">130</text>
+            <text class="ht-cutl" x="292" y="9">cutoff</text>
+            <path class="ht-line body" pathLength="1" d="M26.0,51.9 L28.2,51.8 L30.5,51.6 L32.7,51.5 L34.9,51.3 L37.2,51.3 L39.4,51.1 L41.6,51.0 L43.9,50.9 L46.1,50.8 L48.4,50.6 L50.6,50.5 L52.8,50.4 L55.1,50.3 L57.3,50.2 L59.5,50.1 L61.8,50.0 L64.0,49.9 L66.2,49.8 L68.5,49.7 L70.7,49.6 L72.9,49.5 L75.2,49.4 L77.4,49.3 L79.6,49.2 L81.9,49.1 L84.1,49.0 L86.4,48.7 L88.6,48.4 L90.8,48.0 L93.1,47.7 L95.3,47.3 L97.5,47.0 L99.8,46.5 L102.0,46.3 L104.2,46.0 L106.5,45.9 L108.7,45.9 L110.9,45.9 L113.2,46.0 L115.4,46.0 L117.6,46.1 L119.9,46.1 L122.1,45.8 L124.4,45.6 L126.6,45.7 L128.8,45.7 L131.1,45.4 L133.3,45.3 L135.5,45.1 L137.8,45.0 L140.0,44.9 L142.2,44.4 L144.5,43.8 L146.7,43.4 L148.9,43.0 L151.2,42.6 L153.4,42.2 L155.6,41.7 L157.9,41.1 L160.1,40.7 L162.4,40.2 L164.6,39.8 L166.8,39.3 L169.1,38.9 L171.3,38.6 L173.5,38.3 L175.8,38.0 L178.0,37.6 L180.2,37.3 L182.5,36.9 L184.7,36.5 L186.9,36.1 L189.2,35.8 L191.4,35.5 L193.6,35.1 L195.9,34.8 L198.1,34.6 L200.4,34.3 L202.6,33.7 L204.8,33.0 L207.1,32.6 L209.3,32.5 L211.5,32.7 L213.8,33.0 L216.0,33.2 L218.2,33.5 L220.5,33.8 L222.7,34.0 L224.9,34.2 L227.2,34.4 L229.4,34.2 L231.6,34.2 L233.9,34.2 L236.1,34.0 L238.4,34.0 L240.6,33.9 L242.8,33.8 L245.1,33.8 L247.3,33.8 L249.5,33.9 L251.8,34.0 L254.0,34.1 L256.2,34.2 L258.5,34.4 L260.7,34.5 L262.9,34.6 L265.2,34.8 L267.4,34.9 L269.6,35.0 L271.9,35.1 L274.1,35.2 L276.4,35.3 L278.6,35.4 L280.8,35.6 L283.1,35.7 L285.3,35.7 L287.5,35.8 L289.8,36.0 L292.0,36.1" />
+            <circle class="ht-dot body" r="3.5" cx="26" cy="50" /><text class="ht-val" x="30" y="44"></text>
+          </g>
+          <g class="ht-plot" data-lo="30" data-hi="100" data-v="42.6,42.6,42.5,42.4,42.4,42.3,42.3,42.2,42.2,42.1,42.0,42.0,41.9,41.9,41.8,41.8,41.7,41.7,41.6,41.6,41.5,41.5,41.4,41.4,41.3,41.3,41.2,41.2,41.2,41.2,41.2,41.2,41.2,41.2,41.2,41.3,41.3,41.3,41.5,41.6,42.1,43.4,43.7,44.0,44.0,44.0,46.4,46.4,46.3,46.4,47.5,48.9,49.5,49.9,50.5,50.9,51.5,52.0,52.5,53.2,53.5,53.9,54.9,55.7,57.3,58.5,59.6,60.8,62.1,62.7,63.8,65.0,65.8,67.3,68.2,68.2,68.0,67.8,67.5,67.4,67.9,68.2,68.3,68.2,68.5,68.5,68.3,68.1,67.9,67.7,67.5,67.4,67.2,66.9,66.7,66.5,66.3,66.1,65.9,65.7,65.5,65.3,65.1,64.9,64.7,64.5,64.4,64.2,64.0,63.8,63.6,63.4,63.2,63.1,62.9,62.7,62.5,62.3,62.2,62.0" transform="translate(0 88)">
+            <text class="ht-title" x="26" y="2">Hottest finger motor</text>
+            <line class="ht-grid" x1="26" x2="292" y1="45.1" y2="45.1" /><text class="ht-ax" x="22" y="48.1">50</text>
+            <line class="ht-grid" x1="26" x2="292" y1="30.3" y2="30.3" /><text class="ht-ax" x="22" y="33.3">70</text>
+            <line class="ht-cut hand" x1="26" x2="292" y1="15.4" y2="15.4" /><text class="ht-ax" x="22" y="18.4">90</text>
+            <text class="ht-cutl" x="292" y="11.5">cutoff</text>
+            <path class="ht-line hand" pathLength="1" d="M26.0,50.6 L28.2,50.6 L30.5,50.7 L32.7,50.8 L34.9,50.8 L37.2,50.9 L39.4,50.9 L41.6,50.9 L43.9,50.9 L46.1,51.0 L48.4,51.1 L50.6,51.1 L52.8,51.2 L55.1,51.2 L57.3,51.2 L59.5,51.2 L61.8,51.3 L64.0,51.3 L66.2,51.4 L68.5,51.4 L70.7,51.5 L72.9,51.5 L75.2,51.5 L77.4,51.5 L79.6,51.6 L81.9,51.6 L84.1,51.7 L86.4,51.7 L88.6,51.7 L90.8,51.7 L93.1,51.7 L95.3,51.7 L97.5,51.7 L99.8,51.7 L102.0,51.7 L104.2,51.6 L106.5,51.6 L108.7,51.6 L110.9,51.5 L113.2,51.4 L115.4,51.0 L117.6,50.0 L119.9,49.8 L122.1,49.6 L124.4,49.6 L126.6,49.6 L128.8,47.8 L131.1,47.8 L133.3,47.9 L135.5,47.8 L137.8,47.0 L140.0,46.0 L142.2,45.5 L144.5,45.2 L146.7,44.8 L148.9,44.5 L151.2,44.0 L153.4,43.7 L155.6,43.3 L157.9,42.8 L160.1,42.5 L162.4,42.2 L164.6,41.5 L166.8,40.9 L169.1,39.7 L171.3,38.8 L173.5,38.0 L175.8,37.1 L178.0,36.2 L180.2,35.7 L182.5,34.9 L184.7,34.0 L186.9,33.4 L189.2,32.3 L191.4,31.6 L193.6,31.6 L195.9,31.8 L198.1,31.9 L200.4,32.1 L202.6,32.2 L204.8,31.8 L207.1,31.6 L209.3,31.5 L211.5,31.6 L213.8,31.4 L216.0,31.4 L218.2,31.5 L220.5,31.7 L222.7,31.8 L224.9,32.0 L227.2,32.1 L229.4,32.2 L231.6,32.4 L233.9,32.6 L236.1,32.7 L238.4,32.9 L240.6,33.0 L242.8,33.2 L245.1,33.3 L247.3,33.5 L249.5,33.6 L251.8,33.8 L254.0,33.9 L256.2,34.1 L258.5,34.2 L260.7,34.4 L262.9,34.4 L265.2,34.6 L267.4,34.7 L269.6,34.9 L271.9,35.0 L274.1,35.2 L276.4,35.3 L278.6,35.4 L280.8,35.6 L283.1,35.7 L285.3,35.9 L287.5,36.0 L289.8,36.1 L292.0,36.2" />
+            <circle class="ht-dot hand" r="3.5" cx="26" cy="50" /><text class="ht-val" x="30" y="44"></text>
+          </g>
+          <text class="ht-x" x="292" y="170">14.2&nbsp;kg ladder rollout, 48&nbsp;s</text>
+        </svg>
+      </div>
       <span class="stage-n">3</span>
       <h3>Fine-tune under thermal limits</h3>
       <p>Constrained RL on the temperature of every body and finger motor.</p>
       <ul class="variants"><li><b>CBF</b>barrier filter</li><li><b>Lagrangian</b>thermal budget</li><li><b>Base</b>fixed penalties</li></ul>
     </article>
   </div>
+
+  <details class="more">
+    <summary>Paper overview figure (Fig.&nbsp;2)</summary>
+  <figure class="figure">
+    <a href="./static/img/paper/fig2.png" class="zoom"><img src="./static/img/paper/fig2.jpg" width="2157" height="529" loading="lazy" alt="Paper Fig. 2: stage 1 constraint-aware reference refinement from a seed reference (torque 5.4 times its limit, 242 degrees C) to a refined reference (0.98, 72 degrees C); stage 2 dual-stream policy, a body stream from the pretrained SONIC tracker and a hand stream pretrained with floating wrists, coupled by one attention block; stage 3 constrained RL fine-tuning with the hottest body and finger motor temperatures staying below their cutoffs."></a>
+  </figure>
+  </details>
 
   <!-- one reference, four iterations (paper Fig. 3) -->
   <div class="subhead reveal">

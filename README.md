@@ -32,6 +32,14 @@ finger cutoff, crimson). Camera presets per tab are in `TASKS` at the top of `si
 To regenerate the data (on the lab machine, which has the rollout logs and thermal passes): `python3 tools/export_sim.py`.
 Each clip is a small binary file (int16 poses at 25 Hz, uint16 temperatures at 0.1 °C) described by `manifest.json`.
 
+## How it works (animated step cards)
+
+Step 1 cycles the four `static/videos/refine/` clips with meters set from the paper Fig. 3 numbers (`ITERS` in
+`main.js`). Step 2 is an inline SVG with CSS / SMIL flow animation. Step 3 draws the hottest body and finger motor
+temperatures of the viewer's ladder clip (`body_max` / `hand_max` in `static/sim/manifest.json`, max-pooled to 120
+points and inlined as `data-v` and path data in `index.html`); regenerate them if the ladder export changes. Hovering the
+chart scrubs it. All of it stops off screen and under `prefers-reduced-motion`.
+
 ## Teaser video
 
 `static/videos/teaser/teaser_16x9.mp4` plays on wide screens and `teaser_1x1.mp4` on portrait phones. To swap in a new

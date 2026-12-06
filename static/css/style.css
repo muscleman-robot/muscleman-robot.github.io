@@ -305,15 +305,90 @@ h3.minor { margin: 48px 0 16px; font: 700 clamp(22px, 2.4vw, 28px) var(--display
 .figure figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); line-height: 1.55; }
 .figure-half { max-width: 720px; margin: 28px auto 0; }
 .zoom { display: block; cursor: zoom-in; }
-.stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 22px); margin-top: 22px; counter-reset: stage; }
-.stage { position: relative; background: var(--card); border-radius: var(--radius); padding: 22px 22px 22px; box-shadow: var(--shadow); overflow: hidden; transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
-.stage:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
-.stage-n {
-  display: inline-grid; place-items: center; width: 40px; height: 40px; margin-bottom: 12px; border-radius: 12px;
-  font: 700 20px/1 var(--display); color: #fff; background: var(--accent); box-shadow: 0 6px 16px rgba(236, 106, 18, .3);
+/* How it works: three animated step cards (main.js drives the refine clip swap and the thermal draw-in) */
+.how { --gap: clamp(18px, 2.6vw, 34px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.how-card {
+  position: relative; display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 0 12px;
+  background: var(--card); border-radius: var(--radius); padding: 12px 12px 22px; box-shadow: var(--shadow);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
 }
-.stage h3 { position: relative; margin-bottom: 8px; font-size: 21px; }
-.stage p { position: relative; margin: 0; font-size: 15.5px; color: #353941; line-height: 1.55; }
+.how-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.how-card > .how-vis, .how-card > p, .how-card > .variants { grid-column: 1 / -1; }
+.how-card > .stage-n { margin: 0 0 0 8px; }
+.how-card > h3 { align-self: center; margin: 0; font-size: 20px; }
+.how-card > p { margin: 10px 8px 0; font-size: 15px; color: #353941; line-height: 1.55; }
+.how-card > .variants { margin: 12px 8px 0; }
+/* pulsing chevrons between the steps */
+.how-card:not(:last-child)::after {
+  content: ""; position: absolute; top: 118px; right: calc(var(--gap) / -2 - 7px); width: 12px; height: 12px; z-index: 2;
+  border-top: 3px solid var(--accent); border-right: 3px solid var(--accent); transform: rotate(45deg);
+  animation: nudge 1.4s var(--ease) infinite;
+}
+@keyframes nudge { 0%, 100% { translate: -3px 0; opacity: .5; } 50% { translate: 3px 0; opacity: 1; } }
+.how-vis { position: relative; height: 236px; margin-bottom: 16px; border-radius: 10px; overflow: hidden; }
+.stage-n {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px;
+  font: 700 18px/1 var(--display); color: #fff; background: var(--accent); box-shadow: 0 6px 16px rgba(236, 106, 18, .3);
+}
+
+/* step 1: refinement clip with live meters */
+.hr { --c: #b0102a; background: #050507; }
+.hr video { width: 100%; height: 100%; object-fit: cover; }
+.hr-iter {
+  position: absolute; left: 10px; top: 10px; padding: 4px 11px; border-radius: 99px;
+  font: 600 12.5px var(--body); color: #fff; background: var(--c); transition: background .5s;
+}
+.hr-meters { position: absolute; inset: auto 0 0 0; display: grid; gap: 6px; padding: 34px 12px 11px; background: linear-gradient(180deg, transparent, rgba(5, 5, 7, .9)); }
+.hr-m { display: grid; grid-template-columns: 3.6em 1fr 4.4em; align-items: center; gap: 8px; font: 500 12px var(--body); color: #c3c6ce; }
+.hr-m i { position: relative; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .16); }
+.hr-m b { position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 1) * 100%); border-radius: inherit; background: var(--c); transition: width .9s var(--ease), background .5s; }
+.hr-m u { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: #fff; opacity: .75; }
+.hr-m em { font: 600 12.5px var(--mono); font-style: normal; color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* step 2: two streams into one attention block */
+.hs { background: #fbfaf8; box-shadow: inset 0 0 0 1px var(--line); }
+.hs svg { width: 100%; height: 100%; }
+.hs-box { stroke-width: 1.5; }
+.hs-box.body { fill: #e8f3ee; stroke: var(--good); }
+.hs-box.hand { fill: var(--accent-soft); stroke: var(--accent); }
+.hs-box.out { fill: #fff; stroke: #c9c3ba; }
+.hs-t { font: 600 11px var(--body); fill: var(--ink); text-anchor: middle; }
+.hs-t.att { font-size: 10.5px; fill: #3f348f; }
+.hs-s { font: 500 9.5px var(--body); fill: var(--muted); text-anchor: middle; }
+.hs-flow, .hs-couple { fill: none; stroke-linecap: round; animation: flow .8s linear infinite; }
+.hs-flow { stroke-width: 2.2; stroke-dasharray: 3 5; }
+.hs-couple { stroke-width: 1.8; stroke-dasharray: 2 4; animation-duration: 1s; }
+.hs-flow.body, .hs-couple.body { stroke: var(--good); }
+.hs-flow.hand, .hs-couple.hand { stroke: var(--accent); }
+@keyframes nudge-down { 0%, 100% { translate: 0 -3px; opacity: .5; } 50% { translate: 0 3px; opacity: 1; } }
+@keyframes flow { to { stroke-dashoffset: -16; } }
+.hs-att { fill: #efeaff; stroke: #6b5bd2; stroke-width: 1.5; }
+.hs-pulse { fill: none; stroke: #6b5bd2; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { from { transform: scale(1); opacity: .55; } to { transform: scale(1.65); opacity: 0; } }
+.hs-dot.body { fill: var(--good); }
+.hs-dot.hand { fill: var(--accent); }
+
+/* step 3: hottest-motor temperatures drawn in (hover to scrub) */
+.ht { background: #fbfaf8; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 8px 4px; cursor: crosshair; touch-action: pan-y; }
+.ht svg { width: 100%; height: 100%; overflow: visible; }
+.ht-title { font: 600 10.5px var(--body); fill: var(--ink); }
+.ht-grid { stroke: #e7e2da; stroke-width: 1; }
+.ht-ax { font: 500 8.5px var(--mono); fill: #8a8f99; text-anchor: end; }
+.ht-cut { stroke-width: 1.3; stroke-dasharray: 4 3; }
+.ht-cut.body { stroke: #e0566a; }
+.ht-cut.hand { stroke: #e39a55; }
+.ht-cutl { font: 500 9px var(--body); fill: var(--muted); text-anchor: end; }
+.ht-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ht-line.body { stroke: #e0566a; }
+.ht-line.hand { stroke: #e39a55; }
+.ht-dot { stroke: #fff; stroke-width: 1.5; }
+.ht-dot.body { fill: #e0566a; }
+.ht-dot.hand { fill: #e39a55; }
+.ht-val { font: 700 11px var(--display); fill: var(--ink); }
+.ht-peak { font: 500 9px var(--body); fill: var(--muted); text-anchor: middle; opacity: 0; transition: opacity .4s; }
+.ht-peak.on { opacity: 1; }
+.ht-x { font: 500 9px var(--body); fill: var(--muted); text-anchor: end; }
+
 .variants { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .variants li { display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; border-radius: 99px; background: var(--accent-soft); font-size: 13px; color: #6b3a12; }
 .variants b { color: var(--accent-ink); }
@@ -458,7 +533,8 @@ details.more[open] > summary { margin-bottom: 16px; }
 
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 980px) {
-  .stages { grid-template-columns: 1fr; }
+  .how { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+  .how-card:not(:last-child)::after { top: auto; right: auto; left: 50%; bottom: calc(var(--gap) / -2 - 9px); transform: rotate(135deg); animation-name: nudge-down; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .iter-grid { grid-template-columns: repeat(2, 1fr); }
   .sim-iters { grid-template-columns: repeat(2, 1fr); }
@@ -497,7 +573,9 @@ details.more[open] > summary { margin-bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn, .hw, .stage, .iter, .stat, .cmp .frame, .mini .frame, .frame video { transition: none; }
+  .btn, .hw, .how-card, .iter, .stat, .cmp .frame, .mini .frame, .frame video { transition: none; }
+  .hs-flow, .hs-couple, .hs-pulse, .how-card::after { animation: none; }
+  .ht-line { stroke-dashoffset: 0; }
   html.js .reveal { opacity: 1; transform: none; transition: none; }
   html.js .iter.reveal:not(.in) .meter i::after { transform: none; }
   .ticker-track { animation: none; }
