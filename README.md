@@ -25,7 +25,7 @@ which browsers use to seek in videos and which GitHub Pages supports. It binds t
 ## Cache busting
 
 `index.html` loads `style.css`, `main.js` and `sim-viewer.js` with a `?v=` query. GitHub Pages lets browsers reuse those
-files for 10 minutes, so after changing any of them, bump the `?v=` value in `index.html` in the same commit;
+files for 10 minutes, so after changing any of them, bump the `?v=` value in `index.html` in the same commit (the teaser video and poster URLs carry one too);
 otherwise a returning visitor can get the new page with the old stylesheet or script.
 
 ## Interactive viewer
@@ -54,7 +54,7 @@ The first screen plays the four headline hardware takes (`static/videos/hw/`, 10
 levels / saturation grade from its `prep_cam.sh`, since the camera originals are flat log-style) one after another as
 chapters, like the previous site's hero; each `.chapter` button in `index.html` carries its clip, poster, kg and labels.
 
-`static/videos/teaser/teaser_16x9.mp4` (v8) plays on wide screens and `teaser_1x1.mp4` on portrait
+`static/videos/teaser/teaser_16x9.mp4` (v9) plays on wide screens and `teaser_1x1.mp4` on portrait
 phones in the Teaser section, muted and without controls (a click toggles it). To swap in a new
 cut, re-encode it to the same two file names (H.264, CRF about 24, `-movflags +faststart`, no audio) and replace the
 posters `static/img/posters/teaser_16x9.jpg` and `teaser_1x1.jpg`. If the names change, edit the `data-wide` /
