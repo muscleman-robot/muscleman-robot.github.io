@@ -1,31 +1,61 @@
-# MuscleMan: Humanoid Whole-Body Control for Heavy-Object Prehensile Interaction
+# MuscleMan: Safe Humanoid Whole-Body Dexterous Loco-Manipulation of Heavy Objects
 
 Project page for MuscleMan, served by GitHub Pages at https://muscleman-robot.github.io/.
-It is plain HTML, CSS and JavaScript with no build step: `index.html`, `static/css/style.css` and `static/js/main.js`.
+Plain HTML, CSS and JavaScript with no build step. Every claim, number and figure follows the RSS 2027 paper draft.
+
+| File | What it is |
+|---|---|
+| `index.html` | the page: teaser, hardware, abstract, interactive viewer, method, results, development trials, BibTeX |
+| `static/css/style.css` | all styles (light page, dark viewer; breakpoints at 980 and 720 px) |
+| `static/js/main.js` | teaser source choice, lazy gallery videos, "Replay together", results Tables I and II (data arrays), BibTeX copy |
+| `static/js/sim-viewer.js` | the interactive rollout viewer (three.js, ES module) |
+| `static/js/vendor/` | three.js r169 and the three add-ons the viewer imports, vendored so the page has no CDN dependency |
+| `static/sim/` | viewer data written by `tools/export_sim.py` (about 6.4 MB) |
+| `tools/export_sim.py` | exports the logged Isaac Lab rollouts, scenes and motor temperatures for the viewer |
 
 ## Preview locally
 
 ```
-python3 serve.py
+python3 serve.py 8770
 ```
 
-then open http://127.0.0.1:8000/. Unlike `python3 -m http.server`, it answers HTTP range requests, which browsers use to
-seek in videos and which GitHub Pages supports.
+then open http://127.0.0.1:8770/ (default port 8000). Unlike `python3 -m http.server`, it answers HTTP range requests,
+which browsers use to seek in videos and which GitHub Pages supports. It binds to 127.0.0.1 only.
 
-## Media
+## Interactive viewer
 
-- `static/videos/hero/`: one clip per hardware lift (45, 35, 25, 20 and 15 lb), trimmed from the grasp to the overhead hold.
-  The hero plays them in the order of the `.chapter` buttons in `index.html`; each button names its clip, poster and load.
-- `static/videos/hw/`: the hardware takes shown in the Hardware section, including the failure cases.
-- `static/videos/sim/`: Blender renders of simulated rollouts.
-- `static/img/posters/`: each video's first frame, shown until it starts playing.
-- `static/img/teaser.png`, `static/img/pipeline.png`: paper figures; `static/img/og.jpg`: the link-preview image.
+`<div class="sim" data-sim>` in `index.html` holds the markup; `sim-viewer.js` replays one clip per tab (clean and jerk,
+ladder, two-wheel dolly, pallet truck) plus the four ladder reference iterations of paper Fig. 3 side by side. Links are
+coloured by each motor's estimated temperature on the paper Fig. 1 scale (40 °C grey up to the 130 °C body / 90 °C
+finger cutoff, crimson). Camera presets per tab are in `TASKS` at the top of `sim-viewer.js`.
 
-Videos are H.264 with no audio and the index at the front (`-movflags +faststart`) so they start before fully downloading.
-To add a video, copy a `<figure class="media card">` block in `index.html`, point `data-src` and `poster` at the new
-files, and edit the caption. Gallery videos load when scrolled near and play only while visible.
+To regenerate the data (on the lab machine, which has the rollout logs and thermal passes): `python3 tools/export_sim.py`.
+Each clip is a small binary file (int16 poses at 25 Hz, uint16 temperatures at 0.1 °C) described by `manifest.json`.
 
-## Paper link
+## Teaser video
 
-The Paper button is disabled until the camera-ready PDF is available. Put the PDF in `static/` and replace the
-`<span class="btn is-disabled">` next to the comment in `index.html` with a link to it.
+`static/videos/teaser/teaser_16x9.mp4` plays on wide screens and `teaser_1x1.mp4` on portrait phones. To swap in a new
+cut, re-encode it to the same two file names (H.264, CRF about 24, `-movflags +faststart`, no audio) and replace the
+posters `static/img/posters/teaser_16x9.jpg` and `teaser_1x1.jpg`. If the names change, edit the `data-wide` /
+`data-square` attributes at the "TEASER VIDEO: swap point" comment in `index.html`.
+
+## Other media
+
+- `static/videos/hw/`: hardware takes. `barbell_20.4kg`, `ladder_14.2kg`, `dolly_19.5kg` and `pallet_315kg` are the four
+  headline results (real time); `full_*` and `fail_*` are earlier barbell development trials.
+- `static/videos/cmp/`: paper Fig. 4 baseline failures next to MuscleMan, same camera and speed.
+- `static/videos/refine/`: the four ladder reference iterations of paper Fig. 3.
+- `static/img/posters/`: each video's first frame; `static/img/paper/`: paper Figs. 2, 3 and 5 (jpg shown, png on click);
+  `static/img/og.jpg`: the 1200×630 link-preview image.
+
+Gallery videos load when scrolled near and play only while visible; clicking one toggles play.
+
+## Authors and anonymity
+
+The draft is anonymous. `<html data-anonymous="false">` shows the author list; set it to `"true"` to hide authors,
+affiliations and the named BibTeX entry during review.
+
+## Paper and arXiv links
+
+Both buttons are disabled ("soon") until the PDF and arXiv entry exist. Replace the two `<span class="btn is-disabled">`
+elements in the title block of `index.html` with links.
