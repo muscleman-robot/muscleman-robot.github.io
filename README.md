@@ -22,6 +22,12 @@ python3 serve.py 8770
 then open http://127.0.0.1:8770/ (default port 8000). Unlike `python3 -m http.server`, it answers HTTP range requests,
 which browsers use to seek in videos and which GitHub Pages supports. It binds to 127.0.0.1 only.
 
+## Cache busting
+
+`index.html` loads `style.css`, `main.js` and `sim-viewer.js` with a `?v=` query. GitHub Pages lets browsers reuse those
+files for 10 minutes, so after changing any of them, bump the `?v=` value in `index.html` in the same commit;
+otherwise a returning visitor can get the new page with the old stylesheet or script.
+
 ## Interactive viewer
 
 Each `<div class="sim" data-sim>` in `index.html` is one viewer. The one in "Play with the simulated rollouts" replays one
