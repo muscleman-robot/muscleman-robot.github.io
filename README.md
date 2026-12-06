@@ -5,9 +5,9 @@ Plain HTML, CSS and JavaScript with no build step. Every claim, number and figur
 
 | File | What it is |
 |---|---|
-| `index.html` | the page: teaser, hardware, abstract, interactive viewer, method, results, development trials, BibTeX |
+| `index.html` | the page: full-screen hero (the four hardware takes as chapters), authors and links, teaser, interactive viewer, method, results, development trials, BibTeX |
 | `static/css/style.css` | all styles (light page, dark viewer; breakpoints at 980 and 720 px) |
-| `static/js/main.js` | teaser source choice, lazy gallery videos, "Replay together", results Tables I and II (data arrays), BibTeX copy |
+| `static/js/main.js` | hero chapter player, teaser source choice, lazy gallery videos, "Replay together", results Tables I and II (data arrays), BibTeX copy |
 | `static/js/sim-viewer.js` | the interactive rollout viewer (three.js, ES module) |
 | `static/js/vendor/` | three.js r169 and the three add-ons the viewer imports, vendored so the page has no CDN dependency |
 | `static/sim/` | viewer data written by `tools/export_sim.py` (about 6.4 MB) |
@@ -24,8 +24,10 @@ which browsers use to seek in videos and which GitHub Pages supports. It binds t
 
 ## Interactive viewer
 
-`<div class="sim" data-sim>` in `index.html` holds the markup; `sim-viewer.js` replays one clip per tab (clean and jerk,
-ladder, two-wheel dolly, pallet truck) plus the four ladder reference iterations of paper Fig. 3 side by side. Links are
+Each `<div class="sim" data-sim>` in `index.html` is one viewer. The one in "Play with the simulated rollouts" replays one
+clip per tab (clean and jerk, ladder, two-wheel dolly, pallet truck); the one under "242 °C → 72 °C in four iterations"
+(`data-task="refine"`, `data-iters` = the iterations shown first) puts the four ladder reference iterations of paper
+Fig. 3 side by side. Links are
 coloured by each motor's estimated temperature on the paper Fig. 1 scale (40 °C grey up to the 130 °C body / 90 °C
 finger cutoff, crimson). Camera presets per tab are in `TASKS` at the top of `sim-viewer.js`.
 
@@ -40,9 +42,14 @@ temperatures of the viewer's ladder clip (`body_max` / `hand_max` in `static/sim
 points and inlined as `data-v` and path data in `index.html`); regenerate them if the ladder export changes. Hovering the
 chart scrubs it. All of it stops off screen and under `prefers-reduced-motion`.
 
-## Teaser video
+## Hero and teaser video
 
-`static/videos/teaser/teaser_16x9.mp4` plays on wide screens and `teaser_1x1.mp4` on portrait phones. To swap in a new
+The first screen plays the four headline hardware takes (`static/videos/hw/`, 1080p, real time, with the teaser's per-take
+levels / saturation grade from its `prep_cam.sh`, since the camera originals are flat log-style) one after another as
+chapters, like the previous site's hero; each `.chapter` button in `index.html` carries its clip, poster, kg and labels.
+
+`static/videos/teaser/teaser_16x9.mp4` (v8) plays on wide screens and `teaser_1x1.mp4` on portrait
+phones in the Teaser section, muted and without controls (a click toggles it). To swap in a new
 cut, re-encode it to the same two file names (H.264, CRF about 24, `-movflags +faststart`, no audio) and replace the
 posters `static/img/posters/teaser_16x9.jpg` and `teaser_1x1.jpg`. If the names change, edit the `data-wide` /
 `data-square` attributes at the "TEASER VIDEO: swap point" comment in `index.html`.
@@ -50,10 +57,10 @@ posters `static/img/posters/teaser_16x9.jpg` and `teaser_1x1.jpg`. If the names 
 ## Other media
 
 - `static/videos/hw/`: hardware takes. `barbell_20.4kg`, `ladder_14.2kg`, `dolly_19.5kg` and `pallet_315kg` are the four
-  headline results (real time); `full_*` and `fail_*` are earlier barbell development trials.
+  headline results (real time); `full_*` are earlier barbell development trials.
 - `static/videos/cmp/`: paper Fig. 4 baseline failures next to MuscleMan, same camera and speed.
 - `static/videos/refine/`: the four ladder reference iterations of paper Fig. 3.
-- `static/img/posters/`: each video's first frame; `static/img/paper/`: paper Figs. 2 and 5 (jpg/png shown, png on click);
+- `static/img/posters/`: each video's first frame; `static/img/paper/`: paper Fig. 2 (jpg shown, png on click);
   `static/img/og.jpg`: the 1200×630 link-preview image.
 
 Gallery videos load when scrolled near and play only while visible; clicking one toggles play.

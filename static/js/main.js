@@ -1,17 +1,91 @@
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- teaser: the 1:1 cut on portrait / narrow screens, the 16:9 cut elsewhere (sources in index.html data-*)
-  const teaser = document.getElementById("teaser");
+  // ---- hero: the four hardware takes play full screen as chapters, one after another, looping
+  const heroVideo = document.querySelector(".hero-video");
+  const chapters = [...document.querySelectorAll(".chapter")];
+  if (heroVideo && chapters.length) {
+    const kgEl = document.querySelector(".load-kg");
+    const taskEl = document.querySelector(".load-task");
+    const whatEl = document.querySelector(".load-what");
+    let current = 0, frame = 0, kgAnim = 0;
+    const setKg = (to) => {
+      cancelAnimationFrame(kgAnim);
+      const from = parseFloat(kgEl.textContent) || 0, dec = (String(to).split(".")[1] || "").length;
+      if (reduceMotion) { kgEl.textContent = to; return; }
+      const t0 = performance.now(), dur = 700;
+      const step = (t) => {
+        const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+        kgEl.textContent = (from + (parseFloat(to) - from) * e).toFixed(dec);
+        if (k < 1) kgAnim = requestAnimationFrame(step);
+      };
+      kgAnim = requestAnimationFrame(step);
+    };
+    const show = (i, autoplay = true) => {
+      current = (i + chapters.length) % chapters.length;
+      chapters.forEach((c, j) => {
+        c.classList.toggle("is-active", j === current);
+        c.classList.toggle("is-done", j < current);
+        c.setAttribute("aria-selected", String(j === current));
+        c.style.setProperty("--p", j < current ? 1 : 0);
+      });
+      const c = chapters[current];
+      setKg(c.dataset.kg);
+      taskEl.textContent = c.dataset.task;
+      whatEl.textContent = c.dataset.what;
+      heroVideo.poster = c.dataset.poster;
+      heroVideo.src = c.dataset.src;
+      heroVideo.style.objectPosition = panKeys(c)[0][1] + "% 50%";
+      if (autoplay) heroVideo.play().catch(() => {});
+    };
+    // data-pan="t:x,t:x,..." = object-position x (%) at clip time t (s), eased between keys
+    const panKeys = (c) => (c.dataset.pan || "0:50").split(",").map((k) => k.split(":").map(Number));
+    const panAt = (keys, t) => {
+      if (t <= keys[0][0]) return keys[0][1];
+      for (let i = 1; i < keys.length; i++) {
+        const [t1, x1] = keys[i], [t0, x0] = keys[i - 1];
+        if (t <= t1) { const k = (t - t0) / (t1 - t0), e = k * k * (3 - 2 * k); return x0 + (x1 - x0) * e; }
+      }
+      return keys[keys.length - 1][1];
+    };
+    const pan = () => { heroVideo.style.objectPosition = panAt(panKeys(chapters[current]), heroVideo.currentTime || 0).toFixed(2) + "% 50%"; };
+    const tick = () => {
+      if (heroVideo.duration) chapters[current].style.setProperty("--p", heroVideo.currentTime / heroVideo.duration);
+      pan();
+      frame = requestAnimationFrame(tick);
+    };
+    heroVideo.addEventListener("ended", () => show(current + 1));
+    heroVideo.addEventListener("play", () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); });
+    heroVideo.addEventListener("pause", () => cancelAnimationFrame(frame));
+    chapters.forEach((c, j) => c.addEventListener("click", () => show(j)));
+    kgEl.textContent = chapters[0].dataset.kg;
+    show(0, !reduceMotion);
+    if (reduceMotion) heroVideo.controls = true;
+    else {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) heroVideo.play().catch(() => {});
+        else heroVideo.pause();
+      }, { threshold: 0.2 }).observe(heroVideo);
+    }
+  }
+
+  // ---- teaser: the 1:1 cut on portrait / narrow screens, the 16:9 cut elsewhere (sources in index.html data-*);
+  // plays muted while visible, no controls; a click toggles it
+  const teaser = document.getElementById("teaser-video");
   if (teaser) {
     const square = matchMedia("(max-width: 640px) and (orientation: portrait)").matches;
     teaser.poster = square ? teaser.dataset.squarePoster : teaser.dataset.widePoster;
     teaser.src = square ? teaser.dataset.square : teaser.dataset.wide;
     teaser.classList.toggle("is-square", square);
-    if (!reduceMotion) {
+    if (reduceMotion) teaser.controls = true;
+    else {
+      teaser.addEventListener("click", () => {
+        if (teaser.paused) { delete teaser.dataset.userPaused; teaser.play().catch(() => {}); }
+        else { teaser.dataset.userPaused = "1"; teaser.pause(); }
+      });
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) teaser.play().catch(() => {});
-        else teaser.pause();
+        if (e.isIntersecting && !teaser.dataset.userPaused) teaser.play().catch(() => {});
+        else if (!e.isIntersecting) teaser.pause();
       }, { threshold: 0.25 }).observe(teaser);
     }
   }
@@ -180,20 +254,31 @@
     setTimeout(() => { btn.textContent = "Copy"; }, 1600);
   }));
 
-  // ---- top bar: dark while it sits over the hero, light (with a shadow) over the page
+  // ---- top bar: clear over the hardware screen, dark over the rest of the hero, light (with a shadow) over the page
   const bar = document.querySelector(".topbar");
   const hero = document.getElementById("hero");
+  const heroScreen = document.querySelector(".hero-screen");
   const onScroll = () => {
     const overHero = hero && hero.getBoundingClientRect().bottom > bar.offsetHeight;
+    const overVideo = heroScreen && heroScreen.getBoundingClientRect().bottom > bar.offsetHeight * 2;
+    bar.classList.toggle("on-video", !!overVideo);
     bar.classList.toggle("on-dark", !!overHero);
     bar.classList.toggle("is-scrolled", !overHero && scrollY > 8);
+    document.body.classList.toggle("in-hero", !!hero && hero.getBoundingClientRect().bottom > innerHeight * 0.5);
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ---- kg ticker: repeat the items once so the CSS loop (translateX -50%) is seamless
-  const track = document.querySelector(".ticker-track");
-  if (track) track.innerHTML += track.innerHTML;
+  // ---- side navigation: highlights the section in the middle of the screen
+  const tocLinks = new Map([...document.querySelectorAll(".toc a")].map((l) => [l.hash.slice(1), l]));
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      tocLinks.forEach((l) => l.classList.remove("is-active"));
+      tocLinks.get(e.target.id)?.classList.add("is-active");
+    }
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  tocLinks.forEach((_, id) => { const sec = document.getElementById(id); if (sec) spy.observe(sec); });
 
   // ---- count-up numbers ([data-count]) when they first appear
   function countUp(el) {

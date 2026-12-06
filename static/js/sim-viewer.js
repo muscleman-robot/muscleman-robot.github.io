@@ -285,7 +285,7 @@ export class SimViewer {
     this.follow = true;
     this.task = null;
     this.visible = false;
-    this.iterOn = new Set(["ref_v0", "ref_v3"]);
+    this.iterOn = new Set((root.dataset.iters || "ref_v0,ref_v3").split(",")); // data-iters picks the iterations shown first
     this.reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this._v = new THREE.Vector3();
     this._initThree();
@@ -384,7 +384,7 @@ export class SimViewer {
       followBtn.setAttribute("aria-pressed", String(this.follow));
     });
     root.querySelector("[data-act=view]").addEventListener("click", () => this._placeCamera());
-    this.itersEl.querySelectorAll("[data-iter]").forEach((b) => b.addEventListener("click", () => {
+    this.itersEl?.querySelectorAll("[data-iter]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.iter;
       if (this.iterOn.has(k) && this.iterOn.size > 1) this.iterOn.delete(k);
       else this.iterOn.add(k);
@@ -432,7 +432,8 @@ export class SimViewer {
     new IntersectionObserver(([e]) => {
       this.visible = e.isIntersecting;
       if (this.visible) {
-        if (!this.task) this.setTask(root.querySelector("[data-task][aria-selected=true]")?.dataset.task || "ladder", !this.reduceMotion);
+        // a fixed-task instance names its task on the root (data-task); the tabbed one uses its selected tab
+        if (!this.task) this.setTask(root.dataset.task || root.querySelector("[data-task][aria-selected=true]")?.dataset.task || "ladder", !this.reduceMotion);
         this._loop();
       } else if (this._touchBtn && this.controls.enabled) {
         this.controls.enabled = false;
@@ -450,7 +451,7 @@ export class SimViewer {
   }
 
   _syncIterButtons() {
-    this.itersEl.querySelectorAll("[data-iter]").forEach((b) => b.setAttribute("aria-pressed", String(this.iterOn.has(b.dataset.iter))));
+    this.itersEl?.querySelectorAll("[data-iter]").forEach((b) => b.setAttribute("aria-pressed", String(this.iterOn.has(b.dataset.iter))));
   }
 
   _duration() {
@@ -467,7 +468,7 @@ export class SimViewer {
     const token = (this._token = Symbol(task));
     this.root.querySelectorAll("[data-task]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.task === task)));
     this.root.dataset.mode = task === "refine" ? "refine" : "task";
-    this.itersEl.hidden = task !== "refine";
+    if (this.itersEl) this.itersEl.hidden = task !== "refine";
     this.status.hidden = false;
     this.status.textContent = "Loading rollout…";
     try {

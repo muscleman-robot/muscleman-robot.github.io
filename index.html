@@ -27,7 +27,7 @@
 <header class="topbar on-dark" id="top">
   <a class="brand" href="#top" aria-label="MuscleMan, back to top">MuscleMan</a>
   <nav class="toplinks" aria-label="Sections">
-    <a href="#hardware">Hardware</a>
+    <a href="#teaser">Teaser</a>
     <a href="#interactive">Interactive</a>
     <a href="#method">Method</a>
     <a href="#results">Results</a>
@@ -35,13 +35,41 @@
   </nav>
 </header>
 
+<!-- side navigation (wide screens): follows the section in the middle of the screen; hidden over the hero -->
+<nav class="toc" aria-label="Sections">
+  <a href="#teaser">Teaser</a>
+  <a href="#interactive">Interactive</a>
+  <a href="#method">Method</a>
+  <a href="#results">Results</a>
+  <a href="#trials">Development</a>
+  <a href="#bibtex">BibTeX</a>
+</nav>
+
 <main id="main">
 
-<!-- ============================================================ hero: title, authors, teaser, kg ticker -->
+<!-- ============================================================ hero: the four hardware takes full screen (one chapter
+     per task, real time), then authors and links -->
 <section class="hero" id="hero">
-  <div class="hero-inner">
-    <h1 class="title"><span class="title-name">MuscleMan</span><span class="title-sub">Safe Humanoid Whole-Body Dexterous Loco-Manipulation of Heavy Objects</span></h1>
+  <div class="hero-screen">
+    <video class="hero-video" muted playsinline preload="auto" poster="./static/img/posters/hw_barbell.jpg" aria-label="Hardware takes in real time"></video>
+    <div class="hero-shade"></div>
+    <div class="hero-copy">
+      <h1 class="title"><span class="title-name">MuscleMan</span><span class="title-sub">Safe Humanoid Whole-Body Dexterous Loco-Manipulation of Heavy Objects</span></h1>
+      <div class="hero-load" aria-live="polite">
+        <span class="load-kg">20.4</span><span class="load-unit">kg</span>
+        <span class="load-meta"><b class="load-task">Clean and jerk</b> &middot; <span class="load-what">45.0 lb barbell</span> &middot; autonomous</span>
+      </div>
+    </div>
+    <div class="hero-chapters" role="tablist" aria-label="Hardware tasks">
+      <button class="chapter" role="tab" aria-selected="false" data-src="./static/videos/hw/barbell_20.4kg.mp4" data-poster="./static/img/posters/hw_barbell.jpg" data-kg="20.4" data-pan="0:50" data-task="Clean and jerk" data-what="45.0 lb barbell"><span>20.4&nbsp;kg barbell</span><i></i></button>
+      <button class="chapter" role="tab" aria-selected="false" data-src="./static/videos/hw/ladder_14.2kg.mp4" data-poster="./static/img/posters/hw_ladder.jpg" data-kg="14.2" data-pan="0:0,12:0,16:24,20:45,24:64,28:74" data-task="Ladder carry" data-what="31.3 lb ladder"><span>14.2&nbsp;kg ladder</span><i></i></button>
+      <button class="chapter" role="tab" aria-selected="false" data-src="./static/videos/hw/dolly_19.5kg.mp4" data-poster="./static/img/posters/hw_dolly.jpg" data-kg="19.5" data-pan="0:33" data-task="Two-wheel dolly" data-what="43.0 lb cart + load"><span>19.5&nbsp;kg dolly</span><i></i></button>
+      <button class="chapter" role="tab" aria-selected="false" data-src="./static/videos/hw/pallet_315kg.mp4" data-poster="./static/img/posters/hw_pallet.jpg" data-kg="315" data-pan="0:0,16:0,20:17,24:45,28:73" data-task="Pallet truck" data-what="694 lb truck + load"><span>315&nbsp;kg pallet truck</span><i></i></button>
+      <span class="hero-note">Real hardware &middot; 1&times; speed</span>
+    </div>
+  </div>
 
+  <div class="hero-inner">
     <div class="byline">
       <p class="authors">
         <span><a href="https://purenothingness24.github.io/">Haoyang He</a><sup>1</sup></span>
@@ -49,6 +77,7 @@
         <span><a href="https://www.ri.cmu.edu/ri-people/karan-khanna/">Karan Khanna</a><sup>2</sup></span>
         <span><a href="https://www.ri.cmu.edu/ri-people/jinyao-zhou/">Jinyao Zhou</a><sup>2</sup></span>
         <span><a href="https://abhishek-iyer1.github.io/">Abhishek Iyer</a><sup>1</sup></span>
+        <span><a href="https://www.fieldai.com/team">Ali Agha</a><sup>1</sup></span>
         <span><a href="https://theairlab.org/team/sebastian/">Sebastian Scherer</a><sup>1,2</sup></span>
         <span><a href="https://xbpeng.github.io/">Xue Bin Peng</a><sup>3</sup></span>
         <span><a href="https://www.jaypatrikar.me/">Jay Patrikar</a><sup>1</sup></span>
@@ -68,61 +97,27 @@
     </div>
   </div>
 
-  <!-- TEASER VIDEO: swap point. Point data-wide (16:9, desktop) and data-square (1:1, phones) at the new cut and
-       update the matching posters; see README "Teaser video". -->
-  <figure class="teaser">
-    <video id="teaser" class="teaser-video" muted loop playsinline controls preload="metadata"
-           data-wide="./static/videos/teaser/teaser_16x9.mp4" data-wide-poster="./static/img/posters/teaser_16x9.jpg"
-           data-square="./static/videos/teaser/teaser_1x1.mp4" data-square-poster="./static/img/posters/teaser_1x1.jpg"
-           poster="./static/img/posters/teaser_16x9.jpg" aria-label="MuscleMan teaser video (silent)"></video>
-  </figure>
-
-  <div class="ticker" aria-label="Hardware results: 20.4 kg clean and jerk, 14.2 kg ladder carry, 19.5 kg two-wheel dolly, 315 kg pallet truck">
-    <div class="ticker-track" aria-hidden="true">
-      <span><b>20.4&nbsp;kg</b>clean and jerk</span>
-      <span><b>14.2&nbsp;kg</b>ladder carry</span>
-      <span><b>19.5&nbsp;kg</b>two-wheel dolly</span>
-      <span><b>315&nbsp;kg</b>pallet truck</span>
-      <span><b>3.4&times;</b>the rated arm payload</span>
-      <span><b>0</b>hardware modifications</span>
-    </div>
-  </div>
 </section>
 
-<!-- ============================================================ hardware: the four tasks -->
-<section class="section" id="hardware">
+<!-- ============================================================ teaser (the four hardware takes play in the hero) -->
+<section class="section" id="teaser">
   <div class="section-head reveal">
-    <p class="eyebrow"><span>01</span>Real hardware</p>
-    <h2>Four heavy tasks, one unmodified G1</h2>
+    <p class="eyebrow"><span>01</span>Teaser</p>
+    <h2>MuscleMan in one minute</h2>
     <ul class="chips">
       <li>Unitree G1 + Dex3-1 hands</li>
       <li>Rated 3&nbsp;kg per arm, 0.5&nbsp;kg per hand</li>
       <li>Fully autonomous</li>
-      <li>Real time</li>
     </ul>
   </div>
-  <div class="hw-grid">
-    <figure class="hw reveal">
-      <div class="frame"><video class="lazy" data-src="./static/videos/hw/barbell_20.4kg.mp4" poster="./static/img/posters/hw_barbell.jpg" muted loop playsinline preload="none" aria-label="Clean and jerk with a 20.4 kg barbell"></video></div>
-      <span class="badge">3.4&times; rated arm payload</span>
-      <figcaption><span class="kg"><b data-count="20.4">20.4</b><small>kg</small></span><span class="task">Clean and jerk</span><span class="meta">45.0&nbsp;lb barbell</span></figcaption>
-    </figure>
-    <figure class="hw reveal">
-      <div class="frame"><video class="lazy" data-src="./static/videos/hw/ladder_14.2kg.mp4" poster="./static/img/posters/hw_ladder.jpg" muted loop playsinline preload="none" aria-label="Carrying a 14.2 kg ladder"></video></div>
-      <span class="badge">2.4&times; rated arm payload</span>
-      <figcaption><span class="kg"><b data-count="14.2">14.2</b><small>kg</small></span><span class="task">Ladder carry</span><span class="meta">31.3&nbsp;lb ladder</span></figcaption>
-    </figure>
-    <figure class="hw reveal">
-      <div class="frame"><video class="lazy" data-src="./static/videos/hw/dolly_19.5kg.mp4" poster="./static/img/posters/hw_dolly.jpg" muted loop playsinline preload="none" aria-label="Pushing a 19.5 kg two-wheel dolly"></video></div>
-      <span class="badge">cart + load</span>
-      <figcaption><span class="kg"><b data-count="19.5">19.5</b><small>kg</small></span><span class="task">Two-wheel dolly</span><span class="meta">43.0&nbsp;lb</span></figcaption>
-    </figure>
-    <figure class="hw reveal">
-      <div class="frame"><video class="lazy" data-src="./static/videos/hw/pallet_315kg.mp4" poster="./static/img/posters/hw_pallet.jpg" muted loop playsinline preload="none" aria-label="Pushing a 315 kg pallet truck"></video></div>
-      <span class="badge">truck + load</span>
-      <figcaption><span class="kg"><b data-count="315">315</b><small>kg</small></span><span class="task">Pallet truck</span><span class="meta">694&nbsp;lb</span></figcaption>
-    </figure>
-  </div>
+  <!-- TEASER VIDEO: swap point. Point data-wide (16:9, desktop) and data-square (1:1, phones) at the new cut and
+       update the matching posters; see README "Hero and teaser video". -->
+  <figure class="teaser reveal">
+    <video id="teaser-video" class="teaser-video" muted loop playsinline preload="metadata"
+           data-wide="./static/videos/teaser/teaser_16x9.mp4" data-wide-poster="./static/img/posters/teaser_16x9.jpg"
+           data-square="./static/videos/teaser/teaser_1x1.mp4" data-square-poster="./static/img/posters/teaser_1x1.jpg"
+           poster="./static/img/posters/teaser_16x9.jpg" aria-label="MuscleMan teaser video (silent)"></video>
+  </figure>
 </section>
 
 <!-- ============================================================ interactive viewer -->
@@ -144,7 +139,6 @@
       <button role="tab" data-task="ladder" aria-selected="true">Ladder carry<small>14.2 kg</small></button>
       <button role="tab" data-task="dolly" aria-selected="false">Two-wheel dolly<small>19.5 kg cart + load</small></button>
       <button role="tab" data-task="pallet" aria-selected="false">Pallet truck<small>186.5 kg truck + load</small></button>
-      <button role="tab" data-task="refine" aria-selected="false" class="tab-refine">Reference refinement<small>ladder, v0 &rarr; v3</small></button>
     </div>
 
     <div class="sim-stage" tabindex="0" aria-label="3D replay. Space: play or pause. Arrow keys: seek.">
@@ -154,14 +148,6 @@
       <p class="sim-status">Loading rollout&hellip;</p>
       <button class="sim-touch" type="button" hidden>Tap to orbit</button>
       <div class="sim-legend" aria-hidden="true"><span>40&nbsp;&deg;C</span><i></i><span>shutdown</span></div>
-    </div>
-
-    <div class="sim-iters" hidden>
-      <p class="sim-iters-k">Show iterations</p>
-      <button type="button" data-iter="ref_v0"><b>v0 seed</b><span>torque 5.4&times; &middot; 242&nbsp;&deg;C</span><em>17 thermal trips</em></button>
-      <button type="button" data-iter="ref_v1"><b>v1</b><span>torque 1.72&times; &middot; 113&nbsp;&deg;C</span><em>4 motors over limit</em></button>
-      <button type="button" data-iter="ref_v2"><b>v2</b><span>torque 1.29&times; &middot; 82&nbsp;&deg;C</span><em>2 motors over limit</em></button>
-      <button type="button" data-iter="ref_v3"><b>v3 refined</b><span>torque 0.98&times; &middot; 72&nbsp;&deg;C</span><em>no motor over limit</em></button>
     </div>
 
     <div class="sim-bar">
@@ -184,7 +170,6 @@
     <details class="sim-about">
       <summary>About this data</summary>
       <p class="sim-note" data-note-task>Logged Isaac&nbsp;Lab rollouts of MuscleMan policies. Sim payloads: barbell 20.4&nbsp;kg, ladder 14.2&nbsp;kg, dolly 19.5&nbsp;kg cart + load, pallet truck 186.5&nbsp;kg truck + load (the 315&nbsp;kg truck was run on hardware only). Poses are the logged 50&nbsp;Hz states, low-passed with a 40&nbsp;ms filter for display and replayed at 25&nbsp;Hz. Each motor is coloured by the policy&rsquo;s thermal model, from 40&nbsp;&deg;C to its shutdown temperature: 130&nbsp;&deg;C for body motors, 90&nbsp;&deg;C for Dex3-1 finger motors.</p>
-      <p class="sim-note" data-note-refine>The four kinematic ladder references of paper Fig.&nbsp;3, from the seed to the refined training reference, each coloured by its own thermal replay under the 14.2&nbsp;kg load. Torque is the normalized peak torque demand; temperature is the hottest body motor.</p>
     </details>
     <noscript><p class="sim-note">The interactive viewer needs JavaScript and WebGL.</p></noscript>
   </div>
@@ -286,38 +271,47 @@
   <!-- one reference, four iterations (paper Fig. 3) -->
   <div class="subhead reveal">
     <h3>242&nbsp;&deg;C &rarr; 72&nbsp;&deg;C in four iterations</h3>
-    <p class="lede">The ladder reference under the 14.2&nbsp;kg load, at 2&times; speed. <a href="#interactive" data-goto-task="refine">Orbit them in 3D&nbsp;&rarr;</a></p>
-    <button type="button" class="btn btn-small" data-sync="refine-grid">Replay together</button>
+    <p class="lede">The four ladder references side by side, each coloured by its own thermal replay under the 14.2&nbsp;kg load. Drag to orbit; toggle iterations below.</p>
   </div>
-  <div class="iter-grid" id="refine-grid">
-    <figure class="iter bad reveal">
-      <div class="frame" style="aspect-ratio:720/706"><video class="lazy" data-src="./static/videos/refine/it0.mp4" poster="./static/img/posters/refine_it0.jpg" muted loop playsinline preload="none" aria-label="Seed reference v0"></video></div>
-      <figcaption><b>v0 seed</b>
-        <span class="meter"><span>Torque</span><i style="--v:1"></i><em>5.4&times;</em></span>
-        <span class="meter"><span>Temp.</span><i style="--v:1"></i><em>242&nbsp;&deg;C</em></span>
-        <span class="verdict">17 thermal trips</span></figcaption>
-    </figure>
-    <figure class="iter warn reveal">
-      <div class="frame" style="aspect-ratio:720/706"><video class="lazy" data-src="./static/videos/refine/it1.mp4" poster="./static/img/posters/refine_it1.jpg" muted loop playsinline preload="none" aria-label="Iteration v1"></video></div>
-      <figcaption><b>v1</b>
-        <span class="meter"><span>Torque</span><i style="--v:.86"></i><em>1.72&times;</em></span>
-        <span class="meter"><span>Temp.</span><i style="--v:.87"></i><em>113&nbsp;&deg;C</em></span>
-        <span class="verdict">4 motors over limit</span></figcaption>
-    </figure>
-    <figure class="iter warn reveal">
-      <div class="frame" style="aspect-ratio:720/706"><video class="lazy" data-src="./static/videos/refine/it2.mp4" poster="./static/img/posters/refine_it2.jpg" muted loop playsinline preload="none" aria-label="Iteration v2"></video></div>
-      <figcaption><b>v2</b>
-        <span class="meter"><span>Torque</span><i style="--v:.65"></i><em>1.29&times;</em></span>
-        <span class="meter"><span>Temp.</span><i style="--v:.63"></i><em>82&nbsp;&deg;C</em></span>
-        <span class="verdict">2 motors over limit</span></figcaption>
-    </figure>
-    <figure class="iter good reveal">
-      <div class="frame" style="aspect-ratio:720/706"><video class="lazy" data-src="./static/videos/refine/it3.mp4" poster="./static/img/posters/refine_it3.jpg" muted loop playsinline preload="none" aria-label="Refined reference v3"></video></div>
-      <figcaption><b>v3 refined</b>
-        <span class="meter"><span>Torque</span><i style="--v:.49"></i><em>0.98&times;</em></span>
-        <span class="meter"><span>Temp.</span><i style="--v:.55"></i><em>72&nbsp;&deg;C</em></span>
-        <span class="verdict">No motor over limit</span></figcaption>
-    </figure>
+  <div class="sim sim-refine reveal" data-sim data-task="refine" data-iters="ref_v0,ref_v1,ref_v2,ref_v3">
+    <div class="sim-stage" tabindex="0" aria-label="3D replay of the four reference iterations. Space: play or pause. Arrow keys: seek.">
+      <canvas class="sim-canvas"></canvas>
+      <div class="sim-hud" aria-live="off"></div>
+      <div class="sim-labels"></div>
+      <p class="sim-status">Loading rollout&hellip;</p>
+      <button class="sim-touch" type="button" hidden>Tap to orbit</button>
+      <div class="sim-legend" aria-hidden="true"><span>40&nbsp;&deg;C</span><i></i><span>shutdown</span></div>
+    </div>
+
+    <div class="sim-iters">
+      <p class="sim-iters-k">Show iterations</p>
+      <button type="button" data-iter="ref_v0"><b>v0 seed</b><span>torque 5.4&times; &middot; 242&nbsp;&deg;C</span><em>17 thermal trips</em></button>
+      <button type="button" data-iter="ref_v1"><b>v1</b><span>torque 1.72&times; &middot; 113&nbsp;&deg;C</span><em>4 motors over limit</em></button>
+      <button type="button" data-iter="ref_v2"><b>v2</b><span>torque 1.29&times; &middot; 82&nbsp;&deg;C</span><em>2 motors over limit</em></button>
+      <button type="button" data-iter="ref_v3"><b>v3 refined</b><span>torque 0.98&times; &middot; 72&nbsp;&deg;C</span><em>no motor over limit</em></button>
+    </div>
+
+    <div class="sim-bar">
+      <button type="button" class="sim-play" data-act="play" data-state="paused" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12-7.5z"/><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+      <button type="button" data-act="restart" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="sim-time">0.0 / 0.0 s</span>
+      <span class="sim-group" role="group" aria-label="Playback speed">
+        <button type="button" data-speed="0.25" aria-pressed="false">0.25&times;</button>
+        <button type="button" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+        <button type="button" data-speed="1" aria-pressed="true">1&times;</button>
+        <button type="button" data-speed="2" aria-pressed="false">2&times;</button>
+      </span>
+      <span class="sim-group">
+        <button type="button" data-act="heat" aria-pressed="true">Motor heat</button>
+        <button type="button" data-act="follow" aria-pressed="true">Follow</button>
+        <button type="button" data-act="view">Reset view</button>
+      </span>
+    </div>
+    <canvas class="sim-chart" aria-label="Hottest body motor of each iteration over the clip; click or drag to seek"></canvas>
+    <details class="sim-about">
+      <summary>About this data</summary>
+      <p class="sim-note" data-note-refine>The four kinematic ladder references of paper Fig.&nbsp;3, from the seed to the refined training reference, each coloured by its own thermal replay under the 14.2&nbsp;kg load. Torque is the normalized peak torque demand; temperature is the hottest body motor.</p>
+    </details>
   </div>
 </section>
 
@@ -385,13 +379,9 @@
   </div>
 
   <details class="more">
-    <summary>Ablation table (Table&nbsp;II) and torque use (Fig.&nbsp;5)</summary>
+    <summary>Ablation table (Table&nbsp;II)</summary>
     <div class="table-wrap"><table class="results" id="table2" data-metric="s" aria-describedby="t2cap"></table></div>
     <p class="table-cap" id="t2cap">Table&nbsp;II, task success in % (hover for constraint satisfaction). MuscleMan-Base uses fixed penalties; the two ablations remove task pretraining or reference refinement from it. Highlight: highest task success per block, constraint satisfaction breaks ties.</p>
-    <figure class="figure figure-half">
-      <a href="./static/img/paper/fig5.png" class="zoom"><img src="./static/img/paper/fig5.png" width="1049" height="431" loading="lazy" alt="Paper Fig. 5: mean peak torque over effort limit across clip progress for the barbell, ladder, dolly and pallet truck; the barbell stays above 75 percent for the second half of the motion."></a>
-      <figcaption>Fig.&nbsp;5. Peak torque use in simulated CBF runs: the barbell stays above 75% of the effort limit for the second half of the motion; no transport task crosses that line.</figcaption>
-    </figure>
   </details>
 </section>
 
@@ -417,12 +407,6 @@
     </div>
   </div>
 
-  <h3 class="minor reveal">Bloopers</h3>
-  <div class="mini-grid fail-grid">
-    <figure class="mini reveal"><div class="frame" style="aspect-ratio:16/9"><video class="lazy" data-src="./static/videos/hw/fail_overheat.mp4" poster="./static/img/posters/fail_overheat.jpg" muted loop playsinline preload="none" aria-label="The waist-roll motor overheats mid-lift"></video><span class="tag">Overheats</span></div><figcaption>The waist-roll motor overheats mid-lift</figcaption></figure>
-    <figure class="mini reveal"><div class="frame" style="aspect-ratio:16/9"><video class="lazy" data-src="./static/videos/hw/fail_grasp.mp4" poster="./static/img/posters/fail_grasp.jpg" muted loop playsinline preload="none" aria-label="A poor grasp loses the bar"></video><span class="tag">Bad grasp</span></div><figcaption>A poor grasp loses the bar</figcaption></figure>
-    <figure class="mini reveal"><div class="frame" style="aspect-ratio:16/9"><video class="lazy" data-src="./static/videos/hw/fail_35lb_early.mp4" poster="./static/img/posters/fail_35lb_early.jpg" muted loop playsinline preload="none" aria-label="15.9 kg with an earlier policy: the bar is dropped"></video><span class="tag">Dropped</span></div><figcaption>15.9&nbsp;kg with an earlier policy</figcaption></figure>
-  </div>
 </section>
 
 <!-- ============================================================ citation -->
@@ -436,7 +420,7 @@
     <button class="copy" type="button" data-target="bib">Copy</button>
 <pre id="bib" class="bib-named">@misc{muscleman2026,
   title  = {MuscleMan: Safe Humanoid Whole-Body Dexterous Loco-Manipulation of Heavy Objects},
-  author = {He, Haoyang and Karhade, Jay and Khanna, Karan and Zhou, Jinyao and Iyer, Abhishek and
+  author = {He, Haoyang and Karhade, Jay and Khanna, Karan and Zhou, Jinyao and Iyer, Abhishek and Agha, Ali and
             Scherer, Sebastian and Peng, Xue Bin and Patrikar, Jay and Kim, Dong-Ki and Omidshafiei, Shayegan},
   year   = {2026}
 }</pre>
