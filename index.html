@@ -102,20 +102,10 @@
   </div>
 </section>
 
-<!-- ============================================================ abstract (verbatim from the paper) -->
-<section class="section narrow" id="abstract">
-  <div class="section-head">
-    <p class="eyebrow"><span>02</span>Abstract</p>
-  </div>
-  <div class="prose">
-    <p>Recent advances in humanoid whole-body control have enabled robots to reproduce diverse human motions, yet dexterously manipulating heavy objects remains a significant challenge. Heavy loads push a humanoid against its hardware limits in two ways: joint torques can exceed their limits, and even below them, sustained load heats the motors until they shut down mid-task. To enable humanoids to manipulate heavy objects, we present <b>MuscleMan</b>, a general constraint-aware framework for whole-body dexterous loco-manipulation, which we apply to torque and thermal limits. MuscleMan fuses separately pretrained whole-body and dexterous-hand priors in a dual-stream policy architecture. The model is fine-tuned jointly on constraint-aware reference motions, which are automatically refined so that no joint exceeds its torque and estimated thermal limits under load. During fine-tuning, MuscleMan further accounts for the temperature of every body and finger motor using either a per-step control barrier filter or a Lagrangian bound on the expected thermal cost. On an unmodified Unitree G1 humanoid with Dex3-1 hands, MuscleMan performs a clean and jerk with a 20.4&nbsp;kg barbell, carries a 14.2&nbsp;kg ladder, transports a 19.5&nbsp;kg dolly, and pushes a 315&nbsp;kg pallet truck. The lifted and carried masses all far exceed the manufacturer&rsquo;s payload rating.</p>
-  </div>
-</section>
-
 <!-- ============================================================ interactive viewer -->
 <section class="section" id="interactive">
   <div class="section-head">
-    <p class="eyebrow"><span>03</span>Interactive</p>
+    <p class="eyebrow"><span>02</span>Interactive</p>
     <h2>Replay the simulated rollouts yourself</h2>
     <p class="lede">Logged Isaac&nbsp;Lab rollouts of MuscleMan policies, replayed in your browser. Drag to orbit, scroll to zoom, scrub the timeline. Each motor is coloured by its estimated temperature, from 40&nbsp;&deg;C (grey) to its shutdown temperature (crimson): 130&nbsp;&deg;C for body motors, 90&nbsp;&deg;C for Dex3-1 finger motors.</p>
   </div>
@@ -172,7 +162,7 @@
 <!-- ============================================================ method -->
 <section class="section" id="method">
   <div class="section-head">
-    <p class="eyebrow"><span>04</span>Method</p>
+    <p class="eyebrow"><span>03</span>Method</p>
     <h2>Constraints at two levels, priors from two sources</h2>
     <p class="lede">Heavy dexterous loco-manipulation needs whole-body and dexterous-hand control learned jointly under actuator constraints, with refined reference motions.</p>
   </div>
@@ -244,7 +234,7 @@
 <!-- ============================================================ results -->
 <section class="section" id="results">
   <div class="section-head">
-    <p class="eyebrow"><span>05</span>Results</p>
+    <p class="eyebrow"><span>04</span>Results</p>
     <h2>Baselines fail once the load is substantial</h2>
     <p class="lede">Simulation over three seeds and hardware over five trials. Entries are <b>task success</b> | constraint satisfaction (%). Task success needs task completion and no thermal violation in the same trial.</p>
   </div>
@@ -316,7 +306,7 @@
 <!-- ============================================================ development trials (earlier policies) -->
 <section class="section" id="trials">
   <div class="section-head">
-    <p class="eyebrow"><span>06</span>More hardware</p>
+    <p class="eyebrow"><span>05</span>More hardware</p>
     <h2>Barbell trials during development</h2>
     <p class="lede">Hardware clean and jerks with earlier MuscleMan policies, from the empty bar to 20.4&nbsp;kg, and the ways heavy lifts fail.</p>
   </div>
@@ -338,7 +328,7 @@
 <!-- ============================================================ citation -->
 <section class="section narrow" id="bibtex">
   <div class="section-head">
-    <p class="eyebrow"><span>07</span>Citation</p>
+    <p class="eyebrow"><span>06</span>Citation</p>
     <h2>BibTeX</h2>
   </div>
   <!-- update the entry type, venue and key once the arXiv / proceedings version exists -->
