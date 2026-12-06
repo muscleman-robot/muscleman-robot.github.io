@@ -45,7 +45,7 @@ posters `static/img/posters/teaser_16x9.jpg` and `teaser_1x1.jpg`. If the names 
   headline results (real time); `full_*` and `fail_*` are earlier barbell development trials.
 - `static/videos/cmp/`: paper Fig. 4 baseline failures next to MuscleMan, same camera and speed.
 - `static/videos/refine/`: the four ladder reference iterations of paper Fig. 3.
-- `static/img/posters/`: each video's first frame; `static/img/paper/`: paper Figs. 2, 3 and 5 (jpg shown, png on click);
+- `static/img/posters/`: each video's first frame; `static/img/paper/`: paper Figs. 2 and 5 (jpg/png shown, png on click);
   `static/img/og.jpg`: the 1200×630 link-preview image.
 
 Gallery videos load when scrolled near and play only while visible; clicking one toggles play.

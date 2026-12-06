@@ -106,6 +106,7 @@
     const td = document.createElement("td");
     td.className = "v" + (isBest ? " best" : "") + (s > 0 ? " pos" : "");
     td.style.setProperty("--s", s / 100);
+    td.style.setProperty("--c", c / 100);
     td.innerHTML = `<span class="s">${fmt(s)}</span><span class="sep">|</span><span class="c">${fmt(c)}</span>` +
       (extra ? `<span class="x">(${extra})</span>` : "");
     td.title = `task success ${fmt(s)}%, constraint satisfaction ${fmt(c)}%`;
@@ -179,9 +180,80 @@
     setTimeout(() => { btn.textContent = "Copy"; }, 1600);
   }));
 
-  // ---- top bar shadow once scrolled
+  // ---- top bar: dark while it sits over the hero, light (with a shadow) over the page
   const bar = document.querySelector(".topbar");
-  const onScroll = () => bar.classList.toggle("is-scrolled", scrollY > 8);
+  const hero = document.getElementById("hero");
+  const onScroll = () => {
+    const overHero = hero && hero.getBoundingClientRect().bottom > bar.offsetHeight;
+    bar.classList.toggle("on-dark", !!overHero);
+    bar.classList.toggle("is-scrolled", !overHero && scrollY > 8);
+  };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  // ---- kg ticker: repeat the items once so the CSS loop (translateX -50%) is seamless
+  const track = document.querySelector(".ticker-track");
+  if (track) track.innerHTML += track.innerHTML;
+
+  // ---- count-up numbers ([data-count]) when they first appear
+  function countUp(el) {
+    const target = parseFloat(el.dataset.count);
+    const dec = (el.dataset.count.split(".")[1] || "").length;
+    if (reduceMotion || !isFinite(target)) return;
+    const t0 = performance.now(), dur = 1300;
+    const step = (t) => {
+      const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (target * e).toFixed(dec);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = (0).toFixed(dec);
+    requestAnimationFrame(step);
+  }
+
+  // ---- scroll reveal: fade / rise in once; siblings stagger
+  const reveals = [...document.querySelectorAll(".reveal")];
+  reveals.forEach((el) => {
+    const sibs = [...el.parentElement.children].filter((x) => x.classList.contains("reveal"));
+    el.style.setProperty("--d", Math.min(sibs.indexOf(el), 4));
+  });
+  const revealIO = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add("in");
+      target.querySelectorAll("[data-count]").forEach(countUp);
+      revealIO.unobserve(target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+  reveals.forEach((el) => revealIO.observe(el));
+
+  // ---- the road to 20.4 kg: one player, five loads, auto-advances through the progression
+  const road = document.getElementById("road");
+  if (road) {
+    const vid = road.querySelector("video");
+    const steps = [...road.querySelectorAll(".road-steps button")];
+    const kg = road.querySelector(".road-kg b");
+    const prog = road.querySelector(".road-progress i");
+    let idx = 0, visible = false, started = false;
+    const select = (i, play) => {
+      idx = (i + steps.length) % steps.length;
+      steps.forEach((b, j) => { b.setAttribute("aria-selected", String(j === idx)); b.classList.toggle("done", j < idx); });
+      const b = steps[idx];
+      kg.textContent = b.dataset.kg;
+      vid.poster = b.dataset.poster;
+      vid.src = b.dataset.src;
+      prog.style.width = "0";
+      if (play && visible && !reduceMotion) vid.play().catch(() => {});
+    };
+    steps.forEach((b, i) => b.addEventListener("click", () => { started = true; select(i, true); }));
+    vid.addEventListener("ended", () => select(idx + 1, true));
+    vid.addEventListener("timeupdate", () => { if (vid.duration) prog.style.width = (100 * vid.currentTime / vid.duration) + "%"; });
+    vid.addEventListener("click", () => (vid.paused ? vid.play().catch(() => {}) : vid.pause()));
+    if (reduceMotion) vid.controls = true;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) {
+        if (!started) { started = true; select(0, true); } else if (!reduceMotion) vid.play().catch(() => {});
+      } else vid.pause();
+    }, { threshold: 0.3 }).observe(vid);
+  }
 })();
