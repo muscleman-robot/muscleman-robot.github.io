@@ -5,7 +5,7 @@ Plain HTML, CSS and JavaScript with no build step. Every claim, number and figur
 
 | File | What it is |
 |---|---|
-| `index.html` | the page: full-screen hero (the four hardware takes as chapters), authors and links, teaser, interactive viewer, method, results, development trials, BibTeX |
+| `index.html` | the page: full-screen hero (the four hardware takes as chapters), authors, the arXiv and Code buttons, teaser, interactive viewer, method, results, development trials, BibTeX |
 | `static/css/style.css` | all styles (light page, dark viewer; breakpoints at 980 and 720 px) |
 | `static/js/main.js` | hero chapter player, teaser source choice, lazy gallery videos, "Replay together", results Tables I and II (data arrays), BibTeX copy |
 | `static/js/sim-viewer.js` | the interactive rollout viewer (three.js, ES module) |
@@ -76,7 +76,7 @@ Gallery videos load when scrolled near and play only while visible; clicking one
 The draft is anonymous. `<html data-anonymous="false">` shows the author list; set it to `"true"` to hide authors,
 affiliations and the named BibTeX entry during review.
 
-## Paper and arXiv links
+## arXiv and code links
 
-Both buttons are disabled ("soon") until the PDF and arXiv entry exist. Replace the two `<span class="btn is-disabled">`
-elements in the title block of `index.html` with links.
+The title block has two buttons, arXiv and Code, each disabled ("soon") until the arXiv entry / code release exists.
+Replace each `<span class="btn is-disabled">` in `index.html` with an `<a class="btn" href="...">` link.
